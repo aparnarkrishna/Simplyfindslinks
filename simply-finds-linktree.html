@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simply Finds</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#f5f0eb;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:2.5rem 1rem 3rem}
+  .inner{max-width:420px;margin:0 auto}
+  .avatar{width:96px;height:96px;border-radius:50%;border:3px solid #fff;background:#ff0000;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:32px;font-weight:500;color:#fff;letter-spacing:-1px}
+  .name{text-align:center;font-size:22px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+  .bio{text-align:center;font-size:14px;color:#666;margin-bottom:2rem}
+  .links{display:flex;flex-direction:column;gap:12px;margin-bottom:1.5rem}
+  .lt-link{display:flex;align-items:center;justify-content:center;width:100%;padding:16px 20px;background:#fff;border:none;border-radius:12px;cursor:pointer;text-decoration:none;color:#1a1a1a;font-size:15px;font-weight:500;font-family:inherit;text-align:center;position:relative;transition:transform 0.1s,background 0.15s}
+  .lt-link:hover{background:#f0ebe4;transform:scale(1.01)}
+  .lt-link:active{transform:scale(0.98)}
+  .lt-link .lico{position:absolute;left:16px;font-size:20px;color:#888}
+  .lt-link .del{position:absolute;right:12px;background:none;border:none;cursor:pointer;color:#ccc;font-size:15px;padding:4px 6px;border-radius:6px;display:none}
+  .lt-link:hover .del{display:block}
+  .del:hover{color:#e24b4a}
+  .yt-link{border:2px solid #ff0000}
+  .yt-link .lico{color:#ff0000}
+  .section-label{text-align:center;font-size:11px;letter-spacing:0.12em;color:#aaa;text-transform:uppercase;margin-bottom:12px}
+  .admin{background:#fff;border-radius:14px;padding:1.25rem;margin-top:1rem}
+  .admin-title{font-size:13px;font-weight:500;color:#666;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .inp{width:100%;padding:10px 12px;border:1px solid #e0dbd4;border-radius:8px;font-size:14px;font-family:inherit;color:#1a1a1a;background:#faf8f5;margin-bottom:8px;outline:none}
+  .inp:focus{border-color:#aaa}
+  .add-btn{width:100%;padding:11px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background 0.15s}
+  .add-btn:hover{background:#333}
+  .empty{text-align:center;font-size:13px;color:#bbb;padding:10px 0}
+  .footer{text-align:center;font-size:11px;color:#ccc;margin-top:2rem}
+</style>
+</head>
+<body>
+<div class="inner">
+  <div class="avatar">SF</div>
+  <div class="name">Simply Finds</div>
+  <div class="bio">Find the best products, reviewed for you</div>
+
+  <div class="links">
+    <a class="lt-link yt-link" href="https://youtube.com/@simplyfinds345?si=rLTzCN56J60tZmh-" target="_blank">
+      <i class="ti ti-brand-youtube lico"></i>
+      Subscribe on YouTube
+    </a>
+  </div>
+
+  <div class="section-label">Product picks</div>
+  <div class="links" id="product-links"></div>
+
+  <div class="admin">
+    <div class="admin-title"><i class="ti ti-plus"></i> Add a link</div>
+    <input class="inp" type="text" id="inp-label" placeholder="Link title (e.g. Blue Headphones)" />
+    <input class="inp" type="text" id="inp-url" placeholder="URL (e.g. https://amazon.com/...)" />
+    <button class="add-btn" onclick="addLink()">
+      <i class="ti ti-plus"></i> Add link
+    </button>
+  </div>
+
+  <div class="footer">Simply Finds &middot; All links open in a new tab</div>
+</div>
+
+<script>
+const KEY = 'sf_links';
+let links = JSON.parse(localStorage.getItem(KEY) || '[]');
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(links)); }
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function render(){
+  const el = document.getElementById('product-links');
+  if(!links.length){
+    el.innerHTML = '<div class="empty">No product links yet — add one below!</div>';
+    return;
+  }
+  el.innerHTML = links.map((l,i) => `
+    <a class="lt-link" href="${esc(l.url)}" target="_blank" rel="noopener">
+      <i class="ti ti-shopping-bag lico"></i>
+      ${esc(l.label)}
+      <button class="del" onclick="removeLink(event,${i})" title="Remove"><i class="ti ti-x"></i></button>
+    </a>
+  `).join('');
+}
+
+function addLink(){
+  const label = document.getElementById('inp-label').value.trim();
+  let url = document.getElementById('inp-url').value.trim();
+  if(!label || !url){ alert('Please enter both a title and a URL.'); return; }
+  if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  links.push({label, url});
+  document.getElementById('inp-label').value = '';
+  document.getElementById('inp-url').value = '';
+  save(); render();
+}
+
+function removeLink(e, i){
+  e.preventDefault(); e.stopPropagation();
+  links.splice(i, 1); save(); render();
+}
+
+render();
+</script>
+</body>
+</html>
